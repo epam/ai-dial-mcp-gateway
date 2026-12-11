@@ -109,8 +109,10 @@ require Docker.
 
 Tests under `tests/core/` MUST carry a registered `core` marker and MUST be skipped as a
 whole unless `CORE_URL` is set. The default `pytest` run MUST NOT run them. With the stack
-up they MUST cover the credential API round trip, toolset MCP `initialize` followed by
-`tools/list`, and one sign-in token leg against Keycloak.
+up they MUST cover the Keycloak token's issuer and role claims, Core accepting that token and
+refusing a foreign one, and an application MCP `initialize` followed by
+`tools/list`. The upstream credential sign-in round trip is out of scope: it needs an upstream
+OAuth authorization server, which the stack does not contain.
 
 #### Scenario: Default run skips them
 
@@ -120,7 +122,7 @@ up they MUST cover the credential API round trip, toolset MCP `initialize` follo
 #### Scenario: Marked run exercises the stack
 
 - **WHEN** the stack is up and `CORE_URL` is set, and `pytest -m core` runs
-- **THEN** the credential round trip, the MCP `initialize` plus `tools/list`, and the Keycloak token leg pass
+- **THEN** the token-claims test, the Core identity test with its foreign-token refusal, and the MCP `initialize` plus `tools/list` test pass
 
 ### Requirement: CI runs the stack on pull requests
 

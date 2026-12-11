@@ -30,8 +30,10 @@ one command, and that CI can start the same way, closes that gap.
 - With `CORE_URL` set, or with no reachable Docker daemon (the devcontainer), `core.sh`
   only waits for that Core's health.
 - Add `tests/core/` with its own `conftest.py` and a registered `core` pytest marker. The
-  tests run only when `CORE_URL` is set and cover the credential API round trip, toolset MCP
-  `initialize` plus `tools/list`, and one sign-in token leg against Keycloak. The default
+  tests run only when `CORE_URL` is set and cover the Keycloak token's claims, Core's acceptance
+  and refusal of tokens, and an application MCP
+  `initialize` plus `tools/list`. The upstream credential sign-in round trip is out of scope:
+  it needs an upstream OAuth authorization server the stack does not contain. The default
   `pytest` run excludes them.
 - Add a job to `.github/workflows/pr.yml`, beside the existing reusable call, that starts
   the stack, runs `pytest -m core`, dumps logs on failure and always tears down. Actions are

@@ -14,7 +14,8 @@ proposal.md for motivation.
 **Goals:** one-command local and CI stack; real Core and Keycloak; no edits to existing
 compose or env files; no committed credential.
 
-**Non-Goals:** running the gateway or router in the stack (the gateway runs from source);
+**Non-Goals:** the upstream credential sign-in round trip (it needs an upstream OAuth
+authorization server); running the gateway or router in the stack (the gateway runs from source);
 a JWT-signing variant of Core auth; replacing the instance repository's full stack;
 changing any gateway behavior.
 

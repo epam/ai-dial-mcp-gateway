@@ -25,9 +25,12 @@
 - [x] 2.1 Register the `core` marker and `--strict-markers` in `pyproject.toml`; add
   `tests/core/conftest.py` skipping the directory unless `CORE_URL` is set. Verify: plain
   `pytest` reports the directory skipped and the existing suite is unchanged.
-- [ ] 2.2 Write the `core` tests: credential API round trip, toolset MCP `initialize` plus
-  `tools/list`, one sign-in token leg against Keycloak. Verify: with the stack up and
-  `CORE_URL` set, `pytest -m core` passes; each test fails when its leg is broken.
+- [x] 2.2 Write the `core` tests: a Keycloak token carrying the issuer and roles, Core
+  accepting it and refusing a foreign token, and an application MCP `initialize` plus
+  `tools/list`. The upstream credential sign-in round trip is out of scope: it needs an
+  upstream OAuth authorization server, which the stack does not contain. Verify: with the
+  stack up and `CORE_URL` set, `pytest -m core` passes, and the foreign-token case is the
+  negative control for the identity test.
 
 ## 3. CI and docs
 
