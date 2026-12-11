@@ -108,16 +108,19 @@ require Docker.
 ### Requirement: Core-facing tests are opt-in
 
 Tests under `tests/core/` MUST carry a registered `core` marker and MUST be skipped as a
-whole unless `CORE_URL` is set. The default `pytest` run MUST NOT run them. With the stack
-up they MUST cover the Keycloak token's issuer and role claims, Core accepting that token and
-refusing a foreign one, and an application MCP `initialize` followed by
-`tools/list`. The upstream credential sign-in round trip is out of scope: it needs an upstream
-OAuth authorization server, which the stack does not contain.
+whole unless `CORE_URL` is set. The default `pytest` run MUST NOT run them.
 
 #### Scenario: Default run skips them
 
 - **WHEN** `pytest` runs with `CORE_URL` unset
 - **THEN** every `tests/core/` test is reported skipped, and no unregistered-marker error occurs
+
+### Requirement: Core-facing tests cover identity and MCP, not the upstream sign-in
+
+With the stack up, the `core` tests MUST cover the Keycloak token's issuer and role claims,
+Core accepting that token and refusing a foreign one, and an application MCP `initialize`
+followed by `tools/list`. The upstream credential sign-in round trip is out of scope: it needs
+an upstream OAuth authorization server, which the stack does not contain.
 
 #### Scenario: Marked run exercises the stack
 
