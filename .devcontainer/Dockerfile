@@ -1,11 +1,31 @@
 # Development container: the Python toolchain, the repo's static-gate tools and the
 # Claude Code / OpenSpec CLIs. It carries no credential and no project configuration;
 # local values come from the gitignored `.env`.
-FROM python:3.12-slim
-
-ARG GH_VERSION=2.106.1
+#
+# Every version is declared once, here, so a rebuild is reproducible and a bump is a
+# one-line, reviewable change.
+ARG PYTHON_VERSION=3.12.16
+ARG NODE_VERSION=26.13.1
 ARG TRIVY_VERSION=0.77.0
-ARG UV_VERSION=0.11.0
+ARG GH_VERSION=2.106.1
+ARG UV_VERSION=0.13.14
+ARG CLAUDE_CODE_VERSION=2.1.341
+ARG OPENSPEC_VERSION=2.3.0
+
+# Node is copied from the official image, so the toolchain needs no Node package repo.
+FROM node:${NODE_VERSION}-slim AS node
+
+# Trivy runs directly for the filesystem and config scan gates. The container mounts no
+# Docker socket and has no Docker CLI: anything that needs a daemon (the Core test stack,
+# the compose-boot gate) runs on the host.
+FROM aquasec/trivy:${TRIVY_VERSION} AS trivy
+
+FROM python:${PYTHON_VERSION}-slim
+
+ARG GH_VERSION
+ARG UV_VERSION
+ARG CLAUDE_CODE_VERSION
+ARG OPENSPEC_VERSION
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -13,28 +33,38 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl git jq make gnupg unzip sudo less libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
-# Node, for Claude Code and OpenSpec, copied from the official image.
-COPY --from=node:26-slim /usr/local/bin/node /usr/local/bin/node
-COPY --from=node:26-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s /usr/local/lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
     && ln -s /usr/local/lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
-RUN npm install -g @anthropic-ai/claude-code @fission-ai/openspec
+RUN npm install -g \
+    "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}" \
+    "@fission-ai/openspec@${OPENSPEC_VERSION}"
 
-# Trivy for the filesystem/config scan gate. The container mounts no Docker socket and has
-# no Docker CLI: anything that needs a daemon (the Core test stack, the compose-boot gate)
-# runs on the host.
-COPY --from=aquasec/trivy:0.77.0 /usr/local/bin/trivy /usr/local/bin/trivy
+COPY --from=trivy /usr/local/bin/trivy /usr/local/bin/trivy
 
-RUN curl -fsSL "https://github.com/cli/cli/releases/download/v${GH_VERSION}/gh_${GH_VERSION}_linux_amd64.tar.gz" \
-    | tar -xz --strip-components=2 -C /usr/local/bin "gh_${GH_VERSION}_linux_amd64/bin/gh"
+# The release tarball is checked against the release's published checksum list before it
+# is extracted, so a tampered or truncated download fails the build.
+RUN set -eu; \
+    asset="gh_${GH_VERSION}_linux_amd64.tar.gz"; \
+    base="https://github.com/cli/cli/releases/download/v${GH_VERSION}"; \
+    cd /tmp; \
+    curl -fsSLO "${base}/${asset}"; \
+    curl -fsSL "${base}/gh_${GH_VERSION}_checksums.txt" -o checksums.txt; \
+    grep " ${asset}\$" checksums.txt | sha256sum -c -; \
+    tar -xz --strip-components=2 -C /usr/local/bin -f "${asset}" "gh_${GH_VERSION}_linux_amd64/bin/gh"; \
+    rm -f "${asset}" checksums.txt
 
 RUN pip install --no-cache-dir "uv==${UV_VERSION}"
 
 RUN useradd -m -d /opt/dev-home -s /bin/bash -u 1000 node \
     && echo "node ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/node
 
-ENV UV_PROJECT_ENVIRONMENT=.venv
+# The virtualenv lives in the home volume, outside the workspace: the checkout is shared
+# with the host, and a virtualenv built for this OS must not overwrite the host's own.
+ENV UV_PROJECT_ENVIRONMENT=/opt/dev-home/venv
+ENV PATH="/opt/dev-home/venv/bin:${PATH}"
 
 USER node
 WORKDIR /workspaces

@@ -262,3 +262,43 @@ with `wsl -e docker compose up -d --force-recreate core` (run in the instance fo
 Verify the trust with `PYTHONUTF8=1 python scripts/probe_gateway_trust.py`, which runs a
 negative control (a token signed by a key the gateway does not publish must be refused)
 before its positive one (a gateway-signed token must resolve a real identity).
+
+## Devcontainer
+
+`.devcontainer/` defines a development container with the Python toolchain, `uv`, Node,
+Claude Code, OpenSpec, Trivy and `gh`. Open the repository in VS Code and run
+**Dev Containers: Reopen in Container**. `AGENTS.md` is the short guide for working in it.
+
+**What runs where.** The container has no Docker daemon, socket or CLI. Anything that
+needs Docker — the compose-boot gate and the local Core, Redis and Keycloak stack — runs
+on the host. `host.docker.internal` and `keycloak` resolve to the host from inside the
+container, so a stack started there is reachable under the same names. Bind host-run
+services the container should not reach to loopback. Trivy runs directly in the
+container; a gate's evidence of record does not come from container tools alone.
+
+**Virtualenv.** The Python virtualenv is `/opt/dev-home/venv`, in the home volume and
+outside the workspace. The checkout is shared with the host, and a virtualenv built for
+the container's OS would overwrite the host's own. `uv sync --frozen` never rewrites
+`uv.lock`. `CLAUDE.md`'s Windows/WSL toolchain lines describe a Windows host and are
+unchanged.
+
+**Mounts.** `~/.agents` is mounted read-only (skills are installed on the host);
+`~/.claude` and `~/.claude.json` are read-write, because Claude Code keeps its sessions
+and state there. The container is not a sandbox against the host: anything that runs in it
+can write those two paths, and the host runs what they hold the next time Claude Code
+starts there. Keep agent permission prompts on.
+
+**Git credentials.** The editor forwards the host's git credentials into the container by
+default, which lets any process in it use credentials for every git host the host store
+holds. Turn that off in the editor's user settings (`dev.containers.copyGitConfig` and
+`dev.containers.gitCredentialHelperConfigLocation`), and push through `gh auth login`
+inside the container or a repository-scoped `GH_TOKEN`. A container-global git rule reads
+the GitHub SSH remote as HTTPS; the checkout's `.git/config` is not changed.
+
+**Recovery.** After a suspected compromise, delete the `ai-dial-mcp-gateway-home` volume
+and rebuild.
+
+**Moving a Claude Code session in.** Sessions are filed under
+`~/.claude/projects/<encoded-path>`, and the container's workspace path differs from the
+host's. Copy the host folder to the name encoded from `/workspaces/<repository-folder>`
+once, then `claude --resume`.

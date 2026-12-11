@@ -9,7 +9,7 @@
     "source=ai-dial-mcp-gateway-home,target=/opt/dev-home,type=volume",
     "source=${localEnv:HOME}/.claude,target=/opt/dev-home/.claude,type=bind",
     "source=${localEnv:HOME}/.claude.json,target=/opt/dev-home/.claude.json,type=bind",
-    "source=${localEnv:HOME}/.agents,target=/opt/dev-home/.agents,type=bind"
+    "source=${localEnv:HOME}/.agents,target=/opt/dev-home/.agents,type=bind,readonly"
   ],
   "remoteUser": "node",
   "runArgs": [
@@ -29,7 +29,7 @@
         "davidanson.vscode-markdownlint"
       ],
       "settings": {
-        "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+        "python.defaultInterpreterPath": "/opt/dev-home/venv/bin/python",
         "python.testing.pytestEnabled": true,
         "python.testing.pytestArgs": ["tests"],
         "[python]": {

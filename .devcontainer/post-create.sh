@@ -7,12 +7,16 @@ if [ -n "${GIT_USER_NAME:-}" ]; then git config --global user.name "$GIT_USER_NA
 if [ -n "${GIT_USER_EMAIL:-}" ]; then git config --global user.email "$GIT_USER_EMAIL"; fi
 if [ -n "${GH_TOKEN:-}" ]; then gh auth setup-git; fi
 
-# The image has no ssh client, so an SSH `origin` makes `git pull` fail; HTTPS is covered
-# by the credential helper above.
-if git remote get-url origin 2>/dev/null | grep -q '^git@github.com:'; then
-  git remote set-url origin "$(git remote get-url origin | sed 's#^git@github.com:#https://github.com/#')"
-fi
+# The image has no ssh client, so an SSH GitHub remote makes `git pull` fail. This
+# container-global rule reads such a remote as HTTPS without rewriting the checkout's own
+# `.git/config`, which the host shares.
+git config --global url.https://github.com/.insteadOf git@github.com:
 
-uv sync --all-extras
+# `--frozen` installs exactly what `uv.lock` records, hashes included, and never
+# re-resolves or rewrites it; the virtualenv location comes from UV_PROJECT_ENVIRONMENT,
+# outside the workspace.
+uv sync --frozen --all-extras
 
-[ -e .env ] || cp .env.example .env
+# Seed `.env` from the committed placeholders only when nothing is there, a dangling
+# symlink included, so an existing file is never replaced and no link is written through.
+if [ ! -e .env ] && [ ! -L .env ]; then cp .env.example .env; fi
