@@ -14,7 +14,7 @@
 - [x] 1.3 Add the realm export (`dial` realm, test user, DIAL chat role) with TEST-ONLY dummy
   values. Verify: `python3 scripts/check_publication_leaks.py` exits 0 with no baseline
   entry; if it flags them, add a keyed baseline entry with a stated reason.
-- [ ] 1.4 Add `scripts/core.sh` (`up`, `down`, `url`, `logs`): engine detection, health
+- [x] 1.4 Add `scripts/core.sh` (`up`, `down`, `url`, `logs`): engine detection, health
   wait, provisioning after Keycloak is healthy, the printed `DIAL_COMPOSE_NETWORK` line,
   external-Core fallback. Verify on a host with Docker: `up` then `down` leaves nothing of
   the project; with `CORE_URL` set and no daemon, `up` only waits and `down` removes nothing;
