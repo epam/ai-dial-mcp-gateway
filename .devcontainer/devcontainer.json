@@ -13,6 +13,8 @@
   ],
   "remoteUser": "node",
   "runArgs": [
+    "--env-file",
+    "${localEnv:HOME}/devcontainer.env",
     "--add-host=host.docker.internal:host-gateway",
     "--add-host=keycloak:host-gateway"
   ],

@@ -50,8 +50,7 @@ is equivalent to root on the host, so anything that needs a daemon runs on the h
 The only host paths the container mounts MUST be the workspace and the developer's
 `~/.claude` directory, `~/.claude.json` file, and `~/.agents` directory. Each Claude Code
 path lands at the same name under the container user's home. The rest of that home MUST
-be a named container volume. The container MUST NOT require a host env-file. It MUST NOT
-forward the host's SSH agent.
+be a named container volume. It MUST NOT forward the host's SSH agent.
 
 #### Scenario: The mount list is exactly the allowed set
 
@@ -62,11 +61,6 @@ forward the host's SSH agent.
 
 - **WHEN** a shell in the running container reads `SSH_AUTH_SOCK`
 - **THEN** the variable is unset
-
-#### Scenario: No host env-file is required
-
-- **WHEN** the container is created on a host that has no project env-file outside the workspace
-- **THEN** creation succeeds, and the definition carries no `--env-file` argument
 
 ### Requirement: The skills mount is read-only and only the Claude Code state is writable
 
@@ -299,3 +293,19 @@ and `~/.claude.json`; and that the container is not a sandbox, so prompts stay o
 
 - **WHEN** a section's credential-forwarding recommendation is read
 - **THEN** it names the editor setting by its exact identifier, and names `gh auth login` inside the container or a repository-scoped `GH_TOKEN` as the way to push with forwarding off
+
+### Requirement: The only host env-file is the developer's own, outside the workspace
+
+The container MAY read exactly one host env-file, the developer's `~/devcontainer.env`,
+passed as `--env-file`. It carries the optional git identity and `GH_TOKEN`, and MUST NOT
+be committed, copied into the workspace, or baked into the image.
+
+#### Scenario: The env-file is the developer's own, outside the workspace
+
+- **WHEN** the committed definition's `--env-file` argument is read
+- **THEN** it names `~/devcontainer.env` outside the workspace, and no env-file is tracked in the repository
+
+#### Scenario: The env-file must exist
+
+- **WHEN** the container is created on a host with no `~/devcontainer.env`
+- **THEN** creation fails with the container engine's missing-file error, and the documentation tells the developer to create the file, empty if there is nothing to set

@@ -76,8 +76,10 @@ directory's path, which differs between the host checkout and
 the names its configuration carries — chiefly the identity provider's issuer, which a
 token's `iss` pins — so one `.env` serves both sides. The aliases add names, not reach:
 the default network already reaches the host gateway address; loopback-bound host
-services stay unreachable. No host env-file is required, so a fresh clone opens with
-nothing prepared outside the workspace.
+services stay unreachable. The container reads the developer's own `~/devcontainer.env` (git identity, `GH_TOKEN`)
+through `--env-file`, as the sibling repositories do. The file must exist, even empty, or
+container creation fails; that one-time preparation is documented, and the file lives
+outside the workspace so it is never committed.
 
 **D5 — Non-root `node` (uid 1000) with passwordless `sudo`.** uid 1000 keeps the
 developer's ownership on bind-mounted files. Passwordless `sudo` follows the sibling
@@ -318,7 +320,7 @@ the developer. "n/a" names the threat-specific property that defeats the categor
    added capability. Home: spec (daemon requirement). Addresses DT-EP8-6 and DT-EP8-9 as
    bounding: root inside is not host root, and the only way out is RES-26's.
 3. **M48 — The minimal reach set.** Exactly four host bind sources, `~/.agents` read-only;
-   the named home volume; no SSH agent; no required env-file; exactly two host aliases.
+   the named home volume; no SSH agent; the one developer-owned env-file outside the workspace; exactly two host aliases.
    Home: spec (mounts, mount-modes, aliases requirements). Addresses DT-EP8-6 (skills removed),
    and DT-EP8-4, -5, -7, -10, -11 as bounding.
 4. **M49 — The frozen install.** `uv sync --frozen --all-extras` against the hashed lock,
