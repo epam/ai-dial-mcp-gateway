@@ -38,6 +38,10 @@ dev = [
     "mypy>=2.4",
     "bandit>=1.9",
     "pip-audit>=2.10",
+    # Transitive via pip-audit (cachecontrol's file cache). filelock 4.2.12 carries
+    # advisories whose fix is 4.3.0, and the blocking pip-audit gate treats a reachable
+    # transitive advisory as a dependency bump's job; the floor clears them.
+    "filelock>=4.3.0",
 ]
 
 [tool.hatch.build.targets.wheel]
