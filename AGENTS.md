@@ -27,6 +27,11 @@ make test         # pytest -q
 make audit        # pip-audit
 make leak-check   # publication leak check (must exit 0)
 make all          # all of the above
+
+# Needs Docker, so run these on the host, not in the devcontainer:
+scripts/core.sh up                              # throwaway Core + Redis + Keycloak
+CORE_URL=http://localhost:8181 pytest -m core   # tests against that stack
+scripts/core.sh down
 ```
 
 Also part of the static gates: `uv run mypy`, `uv run bandit -r gateway`, and Trivy.
@@ -57,4 +62,6 @@ Details: `docs/local-environment.md`, "Devcontainer".
 - Turn the editor's git credential forwarding off (`dev.containers.copyGitConfig`,
   `dev.containers.gitCredentialHelperConfigLocation`); push with `gh auth login` or a
   repository-scoped `GH_TOKEN`.
+- The host file `~/devcontainer.env` must exist (empty is fine); it may set `GIT_USER_NAME`,
+  `GIT_USER_EMAIL` and a repository-scoped `GH_TOKEN`.
 - `.env` is seeded from `.env.example` on first create only; it is gitignored.

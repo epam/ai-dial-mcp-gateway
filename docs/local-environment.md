@@ -282,6 +282,11 @@ the container's OS would overwrite the host's own. `uv sync --frozen` never rewr
 `uv.lock`. `CLAUDE.md`'s Windows/WSL toolchain lines describe a Windows host and are
 unchanged.
 
+**Environment file.** Create `~/devcontainer.env` on the host before the first open, empty
+if you have nothing to set; the container will not start without it. It may hold
+`GIT_USER_NAME`, `GIT_USER_EMAIL` and a repository-scoped `GH_TOKEN`, lives outside the
+workspace, and is never committed.
+
 **Mounts.** `~/.agents` is mounted read-only (skills are installed on the host);
 `~/.claude` and `~/.claude.json` are read-write, because Claude Code keeps its sessions
 and state there. The container is not a sandbox against the host: anything that runs in it
@@ -302,3 +307,37 @@ and rebuild.
 `~/.claude/projects/<encoded-path>`, and the container's workspace path differs from the
 host's. Copy the host folder to the name encoded from `/workspaces/<repository-folder>`
 once, then `claude --resume`.
+
+## Throwaway Core stack (Core, Redis, Keycloak)
+
+`scripts/core.sh` starts a throwaway DIAL Core, Redis and Keycloak from
+`tests/core/docker-compose.yml`, under the compose project `dial-mcp-gateway-test`. It
+needs Docker, so run it **on the host**; the devcontainer has none and reaches the stack
+through `host.docker.internal` and the `keycloak` alias.
+
+```
+scripts/core.sh up      # start, wait for health, create the gateway's Keycloak client
+scripts/core.sh down    # remove containers, networks and volumes
+scripts/core.sh logs    # recent logs
+scripts/core.sh url     # the Core base URL
+```
+
+- **Ports.** Core is published on port 8181 (`CORE_PORT`), Keycloak on 8900, on every
+  interface (`CORE_BIND`, default `0.0.0.0`), so the devcontainer reaches them through
+  `host.docker.internal` and the `keycloak` alias. The stack is a throwaway: the Keycloak
+  administrator password is generated and its test user has a dummy password, so anyone on
+  the network can use it while it runs. Set `CORE_BIND=127.0.0.1` on an untrusted network
+  and `down` the stack when you are done.
+- **Core version.** `CORE_VERSION`, default `0.51.2`.
+- **Issuer.** `http://keycloak:8900/realms/dial`. `keycloak` must resolve to the host: a
+  hosts entry on the host, the devcontainer's built-in alias inside it. The gateway profile
+  sets `IDP_ISSUER` to that and `IDP_BACKCHANNEL_BASE_URL` to the same origin.
+- **Credentials.** The realm export holds test-only dummy values. The Keycloak
+  administrator password comes from `KEYCLOAK_ADMIN_PASSWORD` in `.env`; when that is empty
+  or a placeholder, `up` generates one into the gitignored `.env` and never prints it.
+- **Joining the gateway's compose project.** `up` prints the line
+  `DIAL_COMPOSE_NETWORK=dial-mcp-gateway-test_default` to put in `.env`.
+- **External Core.** With `CORE_URL` set, or no container engine reachable, `up` only
+  waits for that Core's `/health`, and `down` removes nothing.
+- **Tests.** `CORE_URL=http://localhost:8181 pytest -m core`. Without `CORE_URL` the
+  `tests/core/` directory is skipped.

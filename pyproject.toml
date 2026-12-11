@@ -117,3 +117,8 @@ testpaths = ["tests"]
 # The package is imported from the repository root, so no editable install is needed to
 # run the suite.
 pythonpath = ["."]
+# `--strict-markers` makes a misspelled marker an error rather than a silent no-op.
+addopts = "--strict-markers"
+markers = [
+    "core: runs against a real DIAL Core and Keycloak started by scripts/core.sh; skipped unless CORE_URL is set",
+]
