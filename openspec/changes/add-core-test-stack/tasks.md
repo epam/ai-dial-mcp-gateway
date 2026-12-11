@@ -31,7 +31,7 @@
 
 ## 3. CI and docs
 
-- [ ] 3.1 Add the job to `.github/workflows/pr.yml` beside the reusable call: start the
+- [x] 3.1 Add the job to `.github/workflows/pr.yml` beside the reusable call: start the
   stack, `pytest -m core`, logs on failure, `down` always; actions pinned by SHA. Verify:
   the workflow lints (`actionlint` if available) and a pull-request run is green.
 - [x] 3.2 Document the stack in `docs/local-environment.md`: running `core.sh` on the host,
