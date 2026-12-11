@@ -18,7 +18,7 @@ The design questions are decided (`design.md` §9.1) and folded into
 
   Verify: `grep -nE 'latest|:[0-9]+-slim|npm install -g [^@]*$'
   .devcontainer/Dockerfile` finds nothing, and every version string appears once.
-- [ ] 1.2 Show that a checksum mismatch fails the build. Build once with a deliberately
+- [x] 1.2 Show that a checksum mismatch fails the build. Build once with a deliberately
   wrong expected `gh` checksum: this is the negative control, and it must fail at the
   verification step. Then restore the correct checksum. Verify: both outcomes are in
   `evidence/build-run.md`.
@@ -143,7 +143,7 @@ The design questions are decided (`design.md` §9.1) and folded into
 
 ## 3. Verification run
 
-- [ ] 3.1 On the host, build the image with
+- [x] 3.1 On the host, build the image with
   `docker build -f .devcontainer/Dockerfile .devcontainer`, the definition's own build
   context. Create a container from the definition, then check:
   - each pinned tool's `--version` equals its pin (`claude`, `openspec`, `trivy`, `gh`,
