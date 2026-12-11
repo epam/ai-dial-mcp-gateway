@@ -101,6 +101,9 @@ python_version = "3.12"
 # not in `files`.
 strict = true
 files = ["gateway", "tests"]
+# `tests/test_leak_check.py` imports the publication leak check from `scripts/`, which is
+# not a package; the path lets mypy resolve that import.
+mypy_path = "scripts"
 warn_unreachable = true
 # Without the plugin, mypy reports every model construction as a call-arg error: it
 # cannot see that `BaseSettings` accepts the `_env_file` keyword or that a field with no

@@ -42,7 +42,7 @@
 
 ## 4. Checks
 
-- [ ] 4.1 Run `make lint`, `make test`, `make audit` and `make leak-check`. Verify: all green.
+- [x] 4.1 Run `make lint`, `make test`, `make audit` and `make leak-check`. Verify: all green.
 - [x] 4.2 Boot check on the host: `scripts/core.sh up`, `docker compose up` for this repo's
   own stack joined to the new network, health probes pass. Verify: output recorded in the
   change folder.
