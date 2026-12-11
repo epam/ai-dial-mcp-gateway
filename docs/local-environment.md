@@ -335,6 +335,11 @@ scripts/core.sh url     # the Core base URL
 - **Credentials.** The realm export holds test-only dummy values. The Keycloak
   administrator password comes from `KEYCLOAK_ADMIN_PASSWORD` in `.env`; when that is empty
   or a placeholder, `up` generates one into the gitignored `.env` and never prints it.
+- **Running this repository's own stack against it.** Besides the network line below, set
+  `IDP_ISSUER=http://keycloak:8900/realms/dial`,
+  `IDP_BACKCHANNEL_BASE_URL=http://keycloak:8900` and `DIAL_CORE_BASE_URL=http://core:8080`
+  in `.env`, and generate a `GATEWAY_SIGNING_KEY` and `GATEWAY_CUSTODY_KEYS` (the example
+  file's placeholders are refused at startup). `IDP_CLIENT_SECRET` is written by `up`.
 - **Joining the gateway's compose project.** `up` prints the line
   `DIAL_COMPOSE_NETWORK=dial-mcp-gateway-test_default` to put in `.env`.
 - **External Core.** With `CORE_URL` set, or no container engine reachable, `up` only
